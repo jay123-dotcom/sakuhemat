@@ -33,6 +33,24 @@ if (
 }
 
 
+function ambilDaftarAkun() {
+    const data = JSON.parse(
+        localStorage.getItem("akunSakuHemat") || "[]"
+    );
+
+    // Jika data sudah berbentuk array
+    if (Array.isArray(data)) {
+        return data;
+    }
+
+    // Jika masih berbentuk satu objek akun lama
+    if (data && typeof data === "object") {
+        return [data];
+    }
+
+    return [];
+}
+
 
 // ==========================================
 // CUSTOM POPUP
