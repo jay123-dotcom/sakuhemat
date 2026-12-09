@@ -174,7 +174,9 @@ tampilkanPopup(
     "Akun kamu berhasil dibuat. Jangan lupa email dan password kamu!",
     "✅",
     "login.html"
-);
+
+    });
+}
 
 // ==========================================
 // LOGIN
