@@ -79,8 +79,15 @@ function tampilkanPopup(
         document.getElementById("popupButton");
 
 
-    if (!popupOverlay) {
-        return;
+    if (
+    !popupOverlay ||
+    !popupTitle ||
+    !popupMessage ||
+    !popupIcon ||
+    !popupButton
+    ) {
+    console.error("Elemen popup tidak ditemukan!");
+    return;
     }
 
 
@@ -197,13 +204,13 @@ tampilkanPopup(
     });
 }
 
+
 // ==========================================
 // LOGIN
 // ==========================================
 
 const tombolLogin =
     document.getElementById("tombolLogin");
-
 
 if (tombolLogin) {
 
@@ -213,29 +220,18 @@ if (tombolLogin) {
 
             event.preventDefault();
 
+            let email = document
+                .getElementById("email")
+                .value
+                .trim()
+                .toLowerCase();
 
-            let email =
-                document
-                    .getElementById("email")
-                    .value
-                    .trim()
-                    .toLowerCase();
+            let password = document
+                .getElementById("password")
+                .value;
 
-
-            let password =
-                document
-                    .getElementById("password")
-                    .value;
-
-
-            // ==============================
             // CEK INPUT KOSONG
-            // ==============================
-
-            if (
-                email === "" ||
-                password === ""
-            ) {
+            if (email === "" || password === "") {
 
                 tampilkanPopup(
                     "Data Belum Lengkap!",
@@ -246,41 +242,16 @@ if (tombolLogin) {
                 return;
             }
 
+            // AMBIL DAFTAR AKUN
+            const daftarAkun = ambilDaftarAkun();
 
-            // ==============================
-            // AMBIL AKUN
-            // ==============================
+            // CARI AKUN BERDASARKAN EMAIL
+            const akun = daftarAkun.find(
+                data => data.email === email
+            );
 
-            const akun =
-                JSON.parse(
-                    localStorage.getItem(
-                        "akunSakuHemat"
-                    )
-                );
-
-
-            // ==============================
-            // BELUM ADA AKUN
-            // ==============================
-
-            if (!akun) {
-
-                tampilkanPopup(
-                    "Akun Belum Ada!",
-                    "Kamu belum memiliki akun. Silakan buat akun terlebih dahulu.",
-                    "⚠️",
-                    "daftar.html"
-                );
-
-                return;
-            }
-
-
-            // ==============================
             // CEK EMAIL
-            // ==============================
-
-            if (email !== akun.email) {
+            if (!akun) {
 
                 tampilkanPopup(
                     "Email Salah!",
@@ -291,23 +262,13 @@ if (tombolLogin) {
                 return;
             }
 
-
-            // ==============================
             // AMBIL JUMLAH PERCOBAAN
-            // ==============================
-
             let percobaan =
                 Number(
-                    localStorage.getItem(
-                        "percobaanLogin"
-                    )
+                    localStorage.getItem("percobaanLogin")
                 ) || 0;
 
-
-            // ==============================
             // CEK PASSWORD
-            // ==============================
-
             if (password !== akun.password) {
 
                 percobaan++;
@@ -317,17 +278,15 @@ if (tombolLogin) {
                     percobaan
                 );
 
-
-                // ==========================
-                // SUDAH 5 KALI
-                // ==========================
-
+                // SUDAH 5 KALI SALAH
                 if (percobaan >= 5) {
 
-                    document.getElementById(
-                        "linkLupaPassword"
-                    ).style.display = "block";
+                    const linkLupaPassword =
+                        document.getElementById("linkLupaPassword");
 
+                    if (linkLupaPassword) {
+                        linkLupaPassword.style.display = "block";
+                    }
 
                     tampilkanPopup(
                         "Terlalu Banyak Percobaan!",
@@ -338,14 +297,8 @@ if (tombolLogin) {
                     return;
                 }
 
-
-                // ==========================
                 // MASIH ADA PERCOBAAN
-                // ==========================
-
-                let sisa =
-                    5 - percobaan;
-
+                let sisa = 5 - percobaan;
 
                 tampilkanPopup(
                     "Password Salah!",
@@ -356,22 +309,14 @@ if (tombolLogin) {
                 return;
             }
 
-
-            // ==================================
             // LOGIN BERHASIL
-            // ==================================
-
-           localStorage.setItem(
-            "statusLoginV2",
-            "true"
+            localStorage.setItem(
+                "statusLoginV2",
+                "true"
             );
-
 
             // Reset percobaan
-            localStorage.removeItem(
-                "percobaanLogin"
-            );
-
+            localStorage.removeItem("percobaanLogin");
 
             tampilkanPopup(
                 "Login Berhasil!",
@@ -384,7 +329,6 @@ if (tombolLogin) {
     );
 
 }
-
 
 // ==========================================
 // RESET PASSWORD
